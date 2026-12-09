@@ -1,0 +1,5 @@
+risk_cluster,risk_profile_name,records,failed_records,failure_rate_pct
+0,C0: Low Risk / Stable,6926,407,5.88
+1,C1: Moderate / Watchlist,64827,4266,6.58
+2,C2: Elevated Stress,2852,224,7.85
+3,C3: High Distress Zone,4077,323,7.92

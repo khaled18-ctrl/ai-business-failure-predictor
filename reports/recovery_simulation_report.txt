@@ -1,0 +1,24 @@
+=== EXPLAINABLE AI & RECOVERY SIMULATOR REPORT ===
+Model Evaluated: HistGradientBoosting
+Sample Company: C_1 | Fiscal Year: 2001 | Division: D
+Failure Probability Before Simulation: 67.31%
+Failure Probability After Simulation : 56.01%
+Absolute Risk Reduction           : 11.29 percentage points
+Relative Risk Reduction (%)       : 16.78%
+
+--- Top 10 Risk Drivers ---
+         Feature  Importance_Mean  Importance_Std
+      MajorGroup         0.249093        0.003857
+             X15         0.093130        0.011397
+  years_observed         0.085160        0.017398
+              X5         0.043531        0.003964
+             X12         0.040829        0.004225
+              X9         0.038641        0.005836
+             X13         0.037192        0.002072
+             X16         0.036897        0.001696
+liquidity_buffer         0.035459        0.007577
+              X3         0.033118        0.003520
+
+--- Generated Figures ---
+1. reports/figures/06_xai_top_drivers.png
+2. reports/figures/07_recovery_simulator_demo.png
