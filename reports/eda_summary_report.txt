@@ -1,22 +1,24 @@
 === EDA SUMMARY REPORT: BUSINESS FAILURE PREDICTOR ===
 Total Records: 78,682
-Total Columns (after cleaning & feature engineering): 39
+Total Columns (after unit repair & feature engineering): 39
 Alive Records: 73,462
-Failed Records: 5,220
-Overall Failure Rate (%): 6.63%
+Failed Status Records: 5,220
+Target=1 Records (Last 2 Years of Failed Companies): 1,208
+Overall Target Failure Rate (%): 1.54%
+Numeric NaN Count: 0 | Inf Count: 0
 
 --- Top Divisions by Failure Rate (%) ---
 Division  records  failed_records  fail_rate_pct
-       J       13               5          38.46
-       B     4181             757          18.11
-       G     5695             589          10.34
-       E     7203             641           8.90
-       D    38384            2237           5.83
-       F     2939             162           5.51
-       H     2060             101           4.90
-       I    17148             704           4.11
-       A      338              13           3.85
-       C      721              11           1.53
+       J       13               2          15.38
+       B     4181             163           3.90
+       G     5695             139           2.44
+       E     7203             133           1.85
+       D    38384             537           1.40
+       H     2060              27           1.31
+       A      338               4           1.18
+       F     2939              34           1.16
+       I    17148             165           0.96
+       C      721               4           0.55
 
 --- Generated Figures ---
 1. reports/figures/01_eda_overview.png

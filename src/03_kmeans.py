@@ -28,8 +28,8 @@ def run_kmeans(df: pd.DataFrame):
     feature_cols = [
         "X1", "X2", "X3", "X4", "X5", "X6", "X7", "X8", "X9",
         "X10", "X11", "X12", "X13", "X14", "X15", "X16", "X18",
-        "net_balance_ratio", "liquidity_buffer", "debt_pressure_ratio",
-        "profit_to_revenue_proxy", "operating_efficiency", "negative_metrics_count",
+        "ratio_1", "ratio_2", "ratio_3",
+        "ratio_4", "ratio_5", "negative_metrics_count",
     ]
 
     X_log = df[feature_cols].apply(signed_log1p)
@@ -48,21 +48,22 @@ def run_kmeans(df: pd.DataFrame):
         inertias.append(km_tmp.inertia_)
         silhouettes.append(silhouette_score(X_sample, labels_tmp))
 
-    optimal_k = 4
+    best_idx = int(np.argmax(silhouettes))
+    optimal_k = int(k_range[best_idx])
+
     kmeans = KMeans(n_clusters=optimal_k, random_state=RANDOM_STATE, n_init=15)
     raw_clusters = kmeans.fit_predict(X_scaled)
 
-    # ترتيب المجموعات من الأقل إلى الأعلى في معدل التعثر الفعلي
+    # ترتيب وصفي للمجموعات حسب معدل الفشل الفعلي في البيانات (لا يُستخدم في تدريب نماذج التصنيف)
     tmp_series = pd.Series(raw_clusters, index=df.index)
     order = df.groupby(tmp_series)["target"].mean().sort_values().index.tolist()
     remap = {old_c: new_c for new_c, old_c in enumerate(order)}
 
     df["risk_cluster"] = tmp_series.map(remap)
+    cluster_rates = df.groupby("risk_cluster")["target"].mean().to_dict()
     profile_names = {
-        0: "C0: Low Risk / Stable",
-        1: "C1: Moderate / Watchlist",
-        2: "C2: Elevated Stress",
-        3: "C3: High Distress Zone",
+        idx: f"Cluster {idx} (Obs. Fail: {cluster_rates.get(idx, 0.0) * 100:.2f}%)"
+        for idx in range(optimal_k)
     }
     df["risk_profile_name"] = df["risk_cluster"].map(profile_names)
 
@@ -81,12 +82,22 @@ def run_kmeans(df: pd.DataFrame):
     )
     summary_df.to_csv(REPORTS_DIR / "kmeans_clusters_summary.csv", index=False)
 
+    scores_table = pd.DataFrame({
+        "K": k_range,
+        "Inertia": [round(v, 2) for v in inertias],
+        "Silhouette": [round(v, 4) for v in silhouettes],
+    })
+
     report_lines = [
-        "=== K-MEANS FINANCIAL RISK SEGMENTATION REPORT ===",
-        f"Optimal K Selected: {optimal_k}",
+        "=== K-MEANS UNSUPERVISED GROUP DISCOVERY REPORT (DESCRIPTIVE) ===",
+        "Note: Unsupervised clustering is descriptive only; risk_cluster and dist_to_distress_center are excluded from supervised models.",
+        f"Optimal K Selected (by max Silhouette): {optimal_k}",
         f"Total Records Segmented: {len(df):,}",
         "",
-        "--- Cluster Risk Summary ---",
+        "--- K Search Scores ---",
+        scores_table.to_string(index=False),
+        "",
+        "--- Cluster Descriptive Summary (Ordered by Observed Failure Rate) ---",
         summary_df.to_string(index=False),
         "",
         "--- Generated Figure ---",
@@ -116,27 +127,35 @@ def run_kmeans(df: pd.DataFrame):
         "Cluster": df["risk_profile_name"],
     }).sample(n=min(8000, len(df)), random_state=RANDOM_STATE)
 
-    palette_4 = ["#16a34a", "#eab308", "#f97316", "#dc2626"]
+    base_palette = ["#16a34a", "#eab308", "#f97316", "#dc2626", "#7c3aed", "#0284c7", "#0d9488"]
+    palette_k = base_palette[:optimal_k]
     sns.scatterplot(
         data=plot_df, x="PC1", y="PC2", hue="Cluster",
         hue_order=sorted(df["risk_profile_name"].unique()),
-        palette=palette_4, alpha=0.6, s=22, ax=axes[1]
+        palette=palette_k, alpha=0.6, s=22, ax=axes[1]
     )
     axes[1].set_xlim(plot_df["PC1"].quantile(0.01), plot_df["PC1"].quantile(0.99))
     axes[1].set_ylim(plot_df["PC2"].quantile(0.01), plot_df["PC2"].quantile(0.99))
-    axes[1].set_title("PCA Projection of Financial Risk Clusters", fontweight="bold")
-    axes[1].legend(title="Risk Segment", loc="upper right", fontsize=8.5)
+    axes[1].set_title("PCA Projection of Unsupervised Groups", fontweight="bold")
+    axes[1].legend(title="Group (Descriptive)", loc="upper right", fontsize=8.5)
 
     plt.tight_layout()
     plt.savefig(FIGURES_DIR / "03_kmeans_clusters.png", dpi=300)
     plt.close()
 
     joblib.dump(
-        {"scaler": scaler, "kmeans": kmeans, "remap": remap, "feature_cols": feature_cols},
+        {
+            "scaler": scaler,
+            "kmeans": kmeans,
+            "remap": remap,
+            "profile_names": profile_names,
+            "optimal_k": optimal_k,
+            "feature_cols": feature_cols,
+        },
         MODELS_DIR / "kmeans_bundle.joblib",
     )
     df.to_csv(PROCESSED_DATA_PATH, index=False)
-    print("K-Means report, figure, and bundle saved successfully.")
+    print(f"K-Means completed with optimal_k={optimal_k}. Report, figure, and bundle saved.")
 
 
 if __name__ == "__main__":

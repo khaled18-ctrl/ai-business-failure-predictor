@@ -1,13 +1,21 @@
-=== K-MEANS FINANCIAL RISK SEGMENTATION REPORT ===
-Optimal K Selected: 4
+=== K-MEANS UNSUPERVISED GROUP DISCOVERY REPORT (DESCRIPTIVE) ===
+Note: Unsupervised clustering is descriptive only; risk_cluster and dist_to_distress_center are excluded from supervised models.
+Optimal K Selected (by max Silhouette): 2
 Total Records Segmented: 78,682
 
---- Cluster Risk Summary ---
- risk_cluster        risk_profile_name  records  failed_records  failure_rate_pct
-            0    C0: Low Risk / Stable     6926             407              5.88
-            1 C1: Moderate / Watchlist    64827            4266              6.58
-            2      C2: Elevated Stress     2852             224              7.85
-            3   C3: High Distress Zone     4077             323              7.92
+--- K Search Scores ---
+ K   Inertia  Silhouette
+ 2 311513.76      0.5490
+ 3 268017.29      0.4675
+ 4 217863.51      0.4990
+ 5 190302.71      0.2363
+ 6 172177.48      0.2348
+ 7 159001.15      0.2258
+
+--- Cluster Descriptive Summary (Ordered by Observed Failure Rate) ---
+ risk_cluster            risk_profile_name  records  failed_records  failure_rate_pct
+            0 Cluster 0 (Obs. Fail: 1.38%)    67746             935              1.38
+            1 Cluster 1 (Obs. Fail: 2.50%)    10936             273              2.50
 
 --- Generated Figure ---
 reports/figures/03_kmeans_clusters.png

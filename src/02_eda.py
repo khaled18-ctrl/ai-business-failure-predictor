@@ -13,22 +13,39 @@ PALETTE = {"alive": "#2563eb", "failed": "#dc2626"}
 REPORTS_DIR = BASE_DIR / "reports"
 
 
+def repair_units(df: pd.DataFrame) -> pd.DataFrame:
+    df = df.copy()
+    xs = [c for c in [f"X{i}" for i in range(1, 19)] if c in df.columns]
+    if not xs:
+        return df
+    k = df[xs] * 1000
+    fix = (df[xs].round(0) != df[xs]) & ((k - k.round(0)).abs() < 1e-4)
+    df[xs] = df[xs].where(~fix, k.round(0))
+    return df
+
+
 def build_features(df: pd.DataFrame) -> pd.DataFrame:
+    df = repair_units(df)
     df = df.copy()
     df = df.sort_values(["company_name", "fyear"]).reset_index(drop=True)
 
     if "X17" in df.columns and (df["X14"] == df["X17"]).all():
         df.drop(columns=["X17"], inplace=True)
 
-    df["target"] = (df["status_label"] == "failed").astype(int)
+    # تعريف التعثر: 1 فقط في آخر سنتين مسجلتين للشركة المتعثرة، و0 لباقي السنوات
+    rev_rank = df.groupby("company_name")["fyear"].rank(ascending=False, method="first")
+    df["target"] = ((df["status_label"] == "failed") & (rev_rank <= 2)).astype(int)
 
+    # متغيرات هندسية تجريبية بأسماء محايدة (لا تفترض دلالات محاسبية غير مؤكدة)
     eps = 1e-3
-    df["net_balance_ratio"] = (df["X6"] + df["X11"]) / (df["X14"].abs() + df["X10"].abs() + eps)
-    df["liquidity_buffer"] = (df["X1"] - df["X4"]) / (df["X14"].abs() + eps)
-    df["debt_pressure_ratio"] = (df["X14"] + df["X18"]) / (df["X10"].abs() + df["X3"].abs() + eps)
-    df["profit_to_revenue_proxy"] = df["X6"] / (df["X2"].abs() + df["X9"].abs() + eps)
-    df["operating_efficiency"] = (df["X7"] - df["X5"]) / (df["X2"].abs() + eps)
-    df["negative_metrics_count"] = (df[[f"X{i}" for i in range(1, 17)] + ["X18"]] < 0).sum(axis=1)
+    df["ratio_1"] = (df["X6"] + df["X11"]) / (df["X14"].abs() + df["X10"].abs() + eps)
+    df["ratio_2"] = (df["X1"] - df["X4"]) / (df["X14"].abs() + eps)
+    df["ratio_3"] = (df["X14"] + df["X18"]) / (df["X10"].abs() + df["X3"].abs() + eps)
+    df["ratio_4"] = df["X6"] / (df["X2"].abs() + df["X9"].abs() + eps)
+    df["ratio_5"] = (df["X7"] - df["X5"]) / (df["X2"].abs() + eps)
+
+    raw_x_cols = [c for c in [f"X{i}" for i in range(1, 17)] + ["X18"] if c in df.columns]
+    df["negative_metrics_count"] = (df[raw_x_cols] < 0).sum(axis=1)
 
     df["years_observed"] = df.groupby("company_name").cumcount() + 1
     for col in ["X1", "X6", "X11", "X14"]:
@@ -37,6 +54,13 @@ def build_features(df: pd.DataFrame) -> pd.DataFrame:
         df[f"{col}_yoy_pct"] = ((df[col] - prev) / (prev.abs() + 1.0)).fillna(0.0).clip(-5, 5)
 
     df["Division_code"] = df["Division"].astype("category").cat.codes
+
+    num_cols = df.select_dtypes(include=[np.number]).columns
+    df[num_cols] = df[num_cols].replace([np.inf, -np.inf], np.nan)
+    for c in ["ratio_1", "ratio_2", "ratio_3", "ratio_4", "ratio_5"]:
+        if c in df.columns:
+            df[c] = df[c].fillna(df[c].median())
+
     return df
 
 
@@ -47,6 +71,8 @@ def run_eda(df: pd.DataFrame):
     total_rows = len(df)
     total_cols = df.shape[1]
     fail_rate_overall = df["target"].mean() * 100
+    inf_count = int(np.isinf(df.select_dtypes(include=[np.number])).sum().sum())
+    nan_count = int(df.select_dtypes(include=[np.number]).isna().sum().sum())
 
     div_summary = (
         df.groupby("Division")["target"]
@@ -63,10 +89,12 @@ def run_eda(df: pd.DataFrame):
     report_lines = [
         "=== EDA SUMMARY REPORT: BUSINESS FAILURE PREDICTOR ===",
         f"Total Records: {total_rows:,}",
-        f"Total Columns (after cleaning & feature engineering): {total_cols}",
+        f"Total Columns (after unit repair & feature engineering): {total_cols}",
         f"Alive Records: {status_counts.get('alive', 0):,}",
-        f"Failed Records: {status_counts.get('failed', 0):,}",
-        f"Overall Failure Rate (%): {fail_rate_overall:.2f}%",
+        f"Failed Status Records: {status_counts.get('failed', 0):,}",
+        f"Target=1 Records (Last 2 Years of Failed Companies): {int(df['target'].sum()):,}",
+        f"Overall Target Failure Rate (%): {fail_rate_overall:.2f}%",
+        f"Numeric NaN Count: {nan_count} | Inf Count: {inf_count}",
         "",
         "--- Top Divisions by Failure Rate (%) ---",
         div_summary.to_string(index=False),
@@ -106,7 +134,7 @@ def run_eda(df: pd.DataFrame):
     # --- لوحة 2: التوزيعات والارتباط ---
     fig, axes = plt.subplots(1, 2, figsize=(15.5, 6))
 
-    cols_box = ["net_balance_ratio", "liquidity_buffer", "debt_pressure_ratio"]
+    cols_box = ["ratio_1", "ratio_2", "ratio_3"]
     q = df[cols_box].quantile([0.02, 0.98])
     q_low, q_high = q.loc[0.02], q.loc[0.98]
     sub = df.copy()
@@ -115,18 +143,18 @@ def run_eda(df: pd.DataFrame):
 
     melted = sub.melt(id_vars="status_label", value_vars=cols_box, var_name="Ratio", value_name="Value")
     sns.boxplot(data=melted, x="Ratio", y="Value", hue="status_label", palette=PALETTE, ax=axes[0], showfliers=False)
-    axes[0].set_title("Key Financial Ratios: Alive vs Failed", fontweight="bold")
+    axes[0].set_title("Experimental Ratios: Alive vs Failed", fontweight="bold")
     axes[0].set_xlabel("")
     axes[0].tick_params(axis="x", rotation=12)
 
     corr_cols = [
-        "target", "net_balance_ratio", "liquidity_buffer",
-        "debt_pressure_ratio", "profit_to_revenue_proxy",
-        "operating_efficiency", "negative_metrics_count"
+        "target", "ratio_1", "ratio_2",
+        "ratio_3", "ratio_4",
+        "ratio_5", "negative_metrics_count"
     ]
     corr = df[corr_cols].corr()
     sns.heatmap(corr, annot=True, fmt=".2f", cmap="coolwarm", center=0, square=True, ax=axes[1], cbar_kws={"shrink": 0.8})
-    axes[1].set_title("Correlation Heatmap (Engineered Ratios)", fontweight="bold")
+    axes[1].set_title("Correlation Heatmap (Experimental Ratios)", fontweight="bold")
 
     plt.tight_layout()
     plt.savefig(FIGURES_DIR / "02_eda_distributions_and_corr.png", dpi=300)
@@ -136,10 +164,10 @@ def run_eda(df: pd.DataFrame):
 
 
 if __name__ == "__main__":
-    if PROCESSED_DATA_PATH.exists():
-        processed_df = pd.read_csv(PROCESSED_DATA_PATH)
-    else:
+    if RAW_DATA_PATH.exists():
         raw_df = pd.read_csv(RAW_DATA_PATH)
         processed_df = build_features(raw_df)
         processed_df.to_csv(PROCESSED_DATA_PATH, index=False)
+    else:
+        processed_df = pd.read_csv(PROCESSED_DATA_PATH)
     run_eda(processed_df)

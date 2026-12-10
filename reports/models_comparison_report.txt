@@ -1,16 +1,17 @@
-=== MODELS COMPARISON REPORT (GROUP SPLIT BY COMPANY) ===
+=== MODELS COMPARISON REPORT (GROUP SPLIT + STRATIFIEDGROUPKFOLD SELECTION) ===
 Train Records: 62,988 | Test Records: 15,694
-Total Features Used: 36
-Best Model by PR-AUC: HistGradientBoosting
+Total Features Used: 34
+Best Model Selected via 5-Fold StratifiedGroupKFold (CV PR-AUC): HistGradientBoosting (0.1393)
+OOF Risk Tiers (Best Model): Top 20% Cutoff = 0.3693 | Top 5% Cutoff = 0.7069
 
 --- Evaluation Metrics Table ---
-               Model  ROC_AUC  PR_AUC  F1_Score  Precision  Recall
-HistGradientBoosting   0.7182  0.1931    0.2494     0.1658  0.5030
-             XGBoost   0.7195  0.1911    0.2524     0.1790  0.4282
-       Random Forest   0.7002  0.1562    0.1779     0.2065  0.1563
- Logistic Regression   0.6555  0.1383    0.1950     0.1166  0.5964
-           SVM (RBF)   0.6398  0.1245    0.0000     0.0000  0.0000
-                 KNN   0.5648  0.0970    0.0000     0.0000  0.0000
+               Model  CV_PR_AUC  Test_ROC_AUC  Test_PR_AUC  Precision_at_5pct  Precision_at_20pct
+HistGradientBoosting     0.1393        0.8502       0.1256             0.1363              0.0647
+             XGBoost     0.1281        0.8401       0.1180             0.1363              0.0631
+       Random Forest     0.1192        0.8318       0.0919             0.1108              0.0640
+ Logistic Regression     0.0797        0.8196       0.0845             0.1032              0.0573
+           SVM (RBF)     0.0731        0.8056       0.1061             0.1172              0.0599
+                 KNN     0.0425        0.6428       0.0447             0.0803              0.0392
 
 --- Generated Figures ---
 1. reports/figures/04_models_roc_and_pr.png

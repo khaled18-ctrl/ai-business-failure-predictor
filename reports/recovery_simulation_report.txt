@@ -1,23 +1,24 @@
-=== EXPLAINABLE AI & RECOVERY SIMULATOR REPORT ===
-Model Evaluated: HistGradientBoosting
-Sample Company: C_1 | Fiscal Year: 2001 | Division: D
-Failure Probability Before Simulation: 67.31%
-Failure Probability After Simulation : 56.01%
-Absolute Risk Reduction           : 11.29 percentage points
-Relative Risk Reduction (%)       : 16.78%
+=== EXPLAINABLE AI & SENSITIVITY SIMULATOR REPORT ===
+Model Evaluated: HistGradientBoosting (Evaluated on Full Held-Out Test Split: 15,694 records)
+Sample Selection Note: Selected from test records with model score in [0.45, 0.90] (illustrative example, not a general claim).
+Sample Company: C_1 | Fiscal Year: 2002 | Division: D
+Model Risk Score Before Shift: 45.00%
+Model Risk Score After Shift : 42.19%
+Score Change (pts)           : 2.81 percentage points
+Relative Score Change (%)    : 6.25%
 
---- Top 10 Risk Drivers ---
-         Feature  Importance_Mean  Importance_Std
-      MajorGroup         0.249093        0.003857
-             X15         0.093130        0.011397
-  years_observed         0.085160        0.017398
-              X5         0.043531        0.003964
-             X12         0.040829        0.004225
-              X9         0.038641        0.005836
-             X13         0.037192        0.002072
-             X16         0.036897        0.001696
-liquidity_buffer         0.035459        0.007577
-              X3         0.033118        0.003520
+--- Top 10 Features by Permutation Importance (Full Test Set) ---
+       Feature  Importance_Mean  Importance_Std
+years_observed         0.053028        0.004226
+           X15         0.034290        0.006534
+           X16         0.018942        0.002407
+           X11         0.018750        0.004872
+       ratio_2         0.017548        0.005596
+            X9         0.005895        0.002295
+           X10         0.005280        0.001654
+    MajorGroup         0.004190        0.002617
+       ratio_1         0.003780        0.000972
+       ratio_3         0.003007        0.002212
 
 --- Generated Figures ---
 1. reports/figures/06_xai_top_drivers.png
