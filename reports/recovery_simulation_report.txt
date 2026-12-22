@@ -1,24 +1,24 @@
 === EXPLAINABLE AI & SENSITIVITY SIMULATOR REPORT ===
-Model Evaluated: HistGradientBoosting (Evaluated on Full Held-Out Test Split: 15,694 records)
+Model Evaluated: Random Forest (Evaluated on Full Held-Out Test Split: 15,694 records)
 Sample Selection Note: Selected from test records with model score in [0.45, 0.90] (illustrative example, not a general claim).
-Sample Company: C_1 | Fiscal Year: 2002 | Division: D
-Model Risk Score Before Shift: 45.00%
-Model Risk Score After Shift : 42.19%
-Score Change (pts)           : 2.81 percentage points
-Relative Score Change (%)    : 6.25%
+Sample Company: C_1050 | Fiscal Year: 2003 | Division: D
+Model Risk Score Before Shift: 57.96%
+Model Risk Score After Shift : 47.32%
+Score Change (pts)           : 10.64 percentage points
+Relative Score Change (%)    : 18.36%
 
 --- Top 10 Features by Permutation Importance (Full Test Set) ---
-       Feature  Importance_Mean  Importance_Std
-years_observed         0.053028        0.004226
-           X15         0.034290        0.006534
-           X16         0.018942        0.002407
-           X11         0.018750        0.004872
-       ratio_2         0.017548        0.005596
-            X9         0.005895        0.002295
-           X10         0.005280        0.001654
-    MajorGroup         0.004190        0.002617
-       ratio_1         0.003780        0.000972
-       ratio_3         0.003007        0.002212
+               Feature  Importance_Mean  Importance_Std
+        years_observed         0.027873        0.002425
+               ratio_2         0.012600        0.003533
+                   X15         0.008544        0.001591
+               ratio_3         0.005076        0.001329
+                   X11         0.002862        0.004255
+               ratio_1         0.002767        0.003071
+                   X10         0.001491        0.000731
+                   X16         0.001323        0.002712
+negative_metrics_count         0.000774        0.002373
+                    X1         0.000725        0.002304
 
 --- Generated Figures ---
 1. reports/figures/06_xai_top_drivers.png

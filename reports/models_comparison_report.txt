@@ -1,17 +1,16 @@
 === MODELS COMPARISON REPORT (GROUP SPLIT + STRATIFIEDGROUPKFOLD SELECTION) ===
 Train Records: 62,988 | Test Records: 15,694
 Total Features Used: 34
-Best Model Selected via 5-Fold StratifiedGroupKFold (CV PR-AUC): HistGradientBoosting (0.1393)
-OOF Risk Tiers (Best Model): Top 20% Cutoff = 0.3693 | Top 5% Cutoff = 0.7069
+Best Model Selected via 5-Fold StratifiedGroupKFold (CV PR-AUC): Random Forest (0.1192)
+OOF Risk Tiers (Best Model): Top 20% Cutoff = 0.1170 | Top 5% Cutoff = 0.3335
 
 --- Evaluation Metrics Table ---
-               Model  CV_PR_AUC  Test_ROC_AUC  Test_PR_AUC  Precision_at_5pct  Precision_at_20pct
-HistGradientBoosting     0.1393        0.8502       0.1256             0.1363              0.0647
-             XGBoost     0.1281        0.8401       0.1180             0.1363              0.0631
-       Random Forest     0.1192        0.8318       0.0919             0.1108              0.0640
- Logistic Regression     0.0797        0.8196       0.0845             0.1032              0.0573
-           SVM (RBF)     0.0731        0.8056       0.1061             0.1172              0.0599
-                 KNN     0.0425        0.6428       0.0447             0.0803              0.0392
+              Model  CV_PR_AUC  Test_ROC_AUC  Test_PR_AUC  Precision_at_5pct  Precision_at_20pct
+      Random Forest     0.1192        0.8318       0.0919             0.1108              0.0640
+Logistic Regression     0.0797        0.8196       0.0845             0.1032              0.0573
+          SVM (RBF)     0.0731        0.8056       0.1061             0.1172              0.0599
+                KNN     0.0425        0.6428       0.0447             0.0803              0.0392
+        Naive Bayes     0.0388        0.7529       0.0404             0.0459              0.0440
 
 --- Generated Figures ---
 1. reports/figures/04_models_roc_and_pr.png

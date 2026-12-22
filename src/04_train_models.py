@@ -14,7 +14,8 @@ from sklearn.preprocessing import RobustScaler, FunctionTransformer
 from sklearn.linear_model import LogisticRegression
 from sklearn.neighbors import KNeighborsClassifier
 from sklearn.svm import SVC
-from sklearn.ensemble import RandomForestClassifier, HistGradientBoostingClassifier
+from sklearn.ensemble import RandomForestClassifier
+from sklearn.naive_bayes import GaussianNB
 from sklearn.metrics import (
     roc_auc_score,
     average_precision_score,
@@ -22,7 +23,6 @@ from sklearn.metrics import (
     precision_recall_curve,
     confusion_matrix,
 )
-from xgboost import XGBClassifier
 
 from config import BASE_DIR, PROCESSED_DATA_PATH, MODELS_DIR, FIGURES_DIR, RANDOM_STATE, signed_log_array
 
@@ -89,21 +89,9 @@ def build_model_candidates(y_train: np.ndarray):
                 class_weight="balanced_subsample", n_jobs=-1, random_state=RANDOM_STATE
             )),
         ]),
-        "HistGradientBoosting": Pipeline([
-            ("prep", make_tree_prep()),
-            ("clf", HistGradientBoostingClassifier(
-                max_iter=250, learning_rate=0.06, max_leaf_nodes=31,
-                class_weight="balanced", random_state=RANDOM_STATE
-            )),
-        ]),
-        "XGBoost": Pipeline([
-            ("prep", make_tree_prep()),
-            ("clf", XGBClassifier(
-                n_estimators=300, learning_rate=0.05, max_depth=6,
-                subsample=0.8, colsample_bytree=0.8,
-                scale_pos_weight=scale_pos_weight, eval_metric="logloss",
-                n_jobs=-1, random_state=RANDOM_STATE
-            )),
+        "Naive Bayes": Pipeline([
+            ("prep", make_scaled_prep()),
+            ("clf", GaussianNB()),
         ]),
     }
 
