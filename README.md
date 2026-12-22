@@ -1,6 +1,6 @@
-﻿# AI Business Failure Predictor & Sensitivity Simulator
+# AI Business Failure Predictor & Sensitivity Simulator
 
-End-to-end corporate financial distress modeling (1999–2018), unsupervised group discovery, held-out evaluation, explainable AI (XAI), and parameter sensitivity simulation.
+End-to-end corporate financial distress modeling (1999�2018), unsupervised group discovery, held-out evaluation, explainable AI (XAI), and parameter sensitivity simulation.
 
 ## Methodology & Key Guardrails
 - **Target Definition:** `target = 1` only in the last two recorded fiscal years (`fyear`) for companies with `status_label == "failed"`, and `0` otherwise.
@@ -14,7 +14,7 @@ End-to-end corporate financial distress modeling (1999–2018), unsupervised gro
 2. **Unsupervised Group Discovery (`src/03_kmeans.py`)**
    ![K-Means Clusters](reports/figures/03_kmeans_clusters.png)
 3. **Models Benchmark (`src/04_train_models.py`)**
-   - Compares Logistic Regression, KNN, SVM (RBF), Random Forest, HistGradientBoosting, and XGBoost on `CV PR-AUC`, `Test ROC-AUC`, `Test PR-AUC`, `Precision@5%`, and `Precision@20%`.
+   - Compares Logistic Regression, KNN, SVM (RBF), Random Forest, and Naive Bayes on `CV PR-AUC`, `Test ROC-AUC`, `Test PR-AUC`, `Precision@5%`, and `Precision@20%`.
    ![ROC and PR Curves](reports/figures/04_models_roc_and_pr.png)
    ![Metrics and Confusion Matrix](reports/figures/05_models_metrics_and_cm.png)
 4. **XAI & Sensitivity Simulator (`src/05_xai_and_simulator.py`)**
